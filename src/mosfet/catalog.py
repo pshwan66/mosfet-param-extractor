@@ -38,8 +38,9 @@ MEASUREMENTS = [
     ("S", "body", "VG-ID-BODY_S_RECHECK/VG-ID-BODY#1.xlsx", False, "VB=-1 V에서 Vth 최소 (방향 반대)"),
     ("S", "body", "VG-ID-BODY_S_RECHECK/VG-ID-BODY_N#1.xlsx", False, "VB=-1 V에서 Vth 최소 (방향 반대)"),
     ("L", "transfer_lin", "LONG/VG-ID-0.1/VG-ID-L#1.xlsx", True, ""),
-    ("L", "transfer_sat", "LONG/VG-ID-3.3/VG-ID-L#1.xlsx", True, "1차 측정"),
-    ("L", "transfer_sat", "LONG/VG-ID-3.3/VG-ID-L_N#1.xlsx", True, "2차 측정 (반복성 비교용)"),
+    ("L", "transfer_sat", "LONG/VG-ID-3.3/VG-ID-L#1.xlsx", False,
+     "1차 측정: 0.6 V에서 ×135 급증, 1.0–1.4 V에서 VG 증가에도 I_D 감소 → 측정 불량 (F2b)"),
+    ("L", "transfer_sat", "LONG/VG-ID-3.3/VG-ID-L_N#1.xlsx", True, "2차 측정 (재측정, 사용)"),
     ("L", "output", "LONG/VD-ID/VD-ID_L#1.xlsx", True, ""),
     ("L", "body", "LONG/VG-ID-BODY/VG-ID-BODY-L#1.xlsx", True, "VB=0/-0.5/-1 V, Vth 단조 증가 확인"),
 ]
