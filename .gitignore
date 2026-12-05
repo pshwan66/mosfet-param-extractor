@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# 강의·과제 배포 자료 (저작권: 저장소에 올리지 않음)
+00_TermProject_*.pdf
+04_TermProject_*.docx
+04_TermProject_*.pdf
+
+# 대용량 생성물 (재생성 가능)
+data/synthetic/*.npz
+models/*.pt
+
+# 영상 (용량 큼 → YouTube 링크로 대체)
+video/*.mp4
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+~$*
