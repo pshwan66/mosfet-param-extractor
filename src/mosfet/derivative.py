@@ -39,6 +39,7 @@ def local_poly_derivative(
     window: int = 9,
     order: int = 2,
     deriv: int = 1,
+    breaks: np.ndarray | None = None,
 ) -> np.ndarray:
     """국소 다항식 최소자승 미분 (Savitzky–Golay 방식, 4강 LSM 응용).
 
@@ -57,6 +58,8 @@ def local_poly_derivative(
     window : 맞출 점의 개수 (홀수). 클수록 매끄럽지만 급한 변화가 뭉개진다.
     order  : 다항식 차수 p (deriv 이상이어야 함).
     deriv  : 미분 차수 k (1 = g_m, 2 = d²I/dV²).
+    breaks : (F2b) 계단 위치 인덱스. k가 있으면 k와 k+1 사이를 창이 넘지 않는다.
+             구간이 window보다 짧으면 구간 전체를 쓰고, order+2점보다 짧으면 NaN.
     """
     x = np.asarray(x, dtype=float)
     y = np.asarray(y, dtype=float)
@@ -66,21 +69,28 @@ def local_poly_derivative(
     if order < deriv:
         raise ValueError("order는 deriv 이상이어야 합니다.")
 
-    half = window // 2
-    out = np.empty(n)
-    for i in range(n):
-        lo = min(max(i - half, 0), n - window)   # 끝에서는 창을 안쪽으로 이동
-        t = x[lo:lo + window] - x[i]
-        A = np.vander(t, order + 1, increasing=True)  # 열: 1, t, t², ...
-        # lstsq는 QR/SVD 기반이라 AᵀA를 직접 역행렬로 푸는 것보다 수치적으로 안정적이다.
-        coef, *_ = np.linalg.lstsq(A, y[lo:lo + window], rcond=None)
-        out[i] = factorial(deriv) * coef[deriv]
+    # 각 점이 속한 구간 [seg_lo, seg_hi). breaks가 없으면 전체가 한 구간.
+    edges = [0] + ([] if breaks is None else [int(b) + 1 for b in sorted(breaks)]) + [n]
+    out = np.full(n, np.nan)
+    for seg_lo, seg_hi in zip(edges[:-1], edges[1:]):
+        w = min(window, seg_hi - seg_lo)
+        if w < order + 2:          # 점이 너무 적으면 기울기를 믿을 수 없음
+            continue
+        half = w // 2
+        for i in range(seg_lo, seg_hi):
+            lo = min(max(i - half, seg_lo), seg_hi - w)   # 구간 끝에서는 창을 안쪽으로 이동
+            t = x[lo:lo + w] - x[i]
+            A = np.vander(t, order + 1, increasing=True)  # 열: 1, t, t², ...
+            # lstsq는 QR/SVD 기반이라 AᵀA를 직접 역행렬로 푸는 것보다 수치적으로 안정적이다.
+            coef, *_ = np.linalg.lstsq(A, y[lo:lo + w], rcond=None)
+            out[i] = factorial(deriv) * coef[deriv]
     return out
 
 
-def transconductance(vg: np.ndarray, i_d: np.ndarray, window: int = 9) -> np.ndarray:
+def transconductance(vg: np.ndarray, i_d: np.ndarray, window: int = 9,
+                     breaks: np.ndarray | None = None) -> np.ndarray:
     """g_m = dI_D/dV_GS [S]."""
-    return local_poly_derivative(vg, i_d, window=window, order=2, deriv=1)
+    return local_poly_derivative(vg, i_d, window=window, order=2, deriv=1, breaks=breaks)
 
 
 def output_conductance(vd: np.ndarray, i_d: np.ndarray, window: int = 9) -> np.ndarray:
@@ -88,6 +98,7 @@ def output_conductance(vd: np.ndarray, i_d: np.ndarray, window: int = 9) -> np.n
     return local_poly_derivative(vd, i_d, window=window, order=2, deriv=1)
 
 
-def second_derivative(vg: np.ndarray, i_d: np.ndarray, window: int = 11) -> np.ndarray:
+def second_derivative(vg: np.ndarray, i_d: np.ndarray, window: int = 11,
+                      breaks: np.ndarray | None = None) -> np.ndarray:
     """d²I_D/dV_GS² [A/V²]. 2차 미분은 잡음을 더 크게 키우므로 창을 더 넓게 잡는다."""
-    return local_poly_derivative(vg, i_d, window=window, order=3, deriv=2)
+    return local_poly_derivative(vg, i_d, window=window, order=3, deriv=2, breaks=breaks)
