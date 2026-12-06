@@ -15,16 +15,14 @@ from mosfet.catalog import DEVICES, ROOT, load
 from mosfet.derivative import output_conductance
 from mosfet.extraction import current_at_density, vg_at_current, vt_extrapolation
 from mosfet.fitting import levenberg_marquardt
-from mosfet.model import PARAM_NAMES, drain_current
+from mosfet.model import PARAM_LOWER, PARAM_NAMES, PARAM_SCALE, PARAM_UPPER, drain_current
 from mosfet.params import (joint_series_resistance, lambda_fit, saturation_onset,
                            series_resistance_fit)
 
 OUT = ROOT / "results"
 I_MIN = 10e-6          # 강반전 영역만 사용 (모델이 subthreshold를 다루지 않음)
 NO_VSAT = 1e6          # Vc → ∞ (속도 포화 없음)
-SCALE = np.array([1.0, 1e-3, 0.1, 100.0, 0.05, 1.0, 0.05])
-LOWER = np.array([-1.0, 1e-6, 0.0, 0.0, 0.0, 0.1, 0.0])
-UPPER = np.array([3.0, 1.0, 5.0, 2000.0, 1.0, NO_VSAT, 0.5])
+SCALE, LOWER, UPPER = PARAM_SCALE, PARAM_LOWER, PARAM_UPPER
 GROUPS = ("transfer VD=0.1", "transfer VD=3.3", "output")
 
 

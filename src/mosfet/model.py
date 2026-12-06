@@ -26,6 +26,9 @@ from __future__ import annotations
 import numpy as np
 
 PARAM_NAMES = ["Vt", "k", "theta", "Rsd", "lam", "Vc", "eta"]
+PARAM_SCALE = np.array([1.0, 1e-3, 0.1, 100.0, 0.05, 1.0, 0.05])    # 정규화용 대략 크기
+PARAM_LOWER = np.array([-1.0, 1e-6, 0.0, 0.0, 0.0, 0.1, 0.0])       # 물리적 하한
+PARAM_UPPER = np.array([3.0, 1.0, 5.0, 2000.0, 1.0, 1e6, 0.5])      # 상한 (Vc 1e6 ≈ 속도포화 없음)
 SMOOTH_V = 0.04      # softplus 폭 [V]: 문턱 근처를 매끄럽게 (피팅 안정성용)
 SMOOTH_SAT = 0.005   # 선형↔포화 전환을 매끄럽게 하는 폭 [V]
 
@@ -58,14 +61,16 @@ def drain_current(vgs, vds, p, n_iter: int = 60):
     g(I) = I − I_int(V_GS − I·Rsd/2, V_DS − I·Rsd) = 0 의 근을 이분법으로 찾는다.
     I가 커질수록 내부 전압이 줄어 I_int가 작아지므로 g는 단조 증가 → 근이 하나뿐이다.
     탐색 구간: [0, I_int(V_GS, V_DS)]  (Rsd가 없을 때가 최대 전류)
+
+    p의 각 원소가 배열이어도 된다 (예: p.shape = (7, n, 1) → 소자 n개를 한 번에 계산, F6).
     """
     vgs, vds = np.broadcast_arrays(np.asarray(vgs, float), np.asarray(vds, float))
-    rsd = p[3]
-    lo = np.zeros(vgs.shape)
+    rsd = np.asarray(p[3], float)
     hi = intrinsic_current(vgs, vds, p)
-    if rsd <= 0:
+    if np.all(rsd <= 0):
         return hi
-    hi = np.minimum(hi, np.maximum(vds, 0) / rsd)   # 전류가 V_DS/Rsd를 넘을 수는 없다
+    hi = np.minimum(hi, np.maximum(vds, 0) / np.maximum(rsd, 1e-30))   # 전류가 V_DS/Rsd를 넘을 수는 없다
+    lo = np.zeros_like(hi)
     for _ in range(n_iter):                          # 60번이면 구간이 2^-60배로 줄어듦
         mid = 0.5 * (lo + hi)
         g = mid - intrinsic_current(vgs - mid * rsd / 2, vds - mid * rsd, p)
