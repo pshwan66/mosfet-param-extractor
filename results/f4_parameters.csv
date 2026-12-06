@@ -1,0 +1,22 @@
+parameter,value,unit,note
+"R_SD (Short, separate fit)",186.49040442952656,Ohm,rmse 5.4 Ohm
+B (Short),153.06245847126877,Ohm*V,
+"R_SD (Long, separate fit)",191.11751120407118,Ohm,rmse 21.5 Ohm
+B (Long),377.1725086251117,Ohm*V,
+R_SD (joint fit),188.68772514102224,Ohm,rmse 15.6 Ohm
+B_L / B_S (effective L/W ratio),2.5197182775924234,,nominal 28.6
+"muCox (from Short, nominal W/L)",232.22512895370159,uA/V^2,
+mu0 (assumed tox 7.6 nm),511.115063175309,cm^2/Vs,
+effective W/L of Long (same muCox),11.33913613498427,,nominal 1
+R_SD share of Short R_tot @VG=4V,78.2057816655162,%,
+"lambda (Short, VG=2 V)",0.07636424885596045,1/V,"VA = 13.1 V, fit VDS >= 0.90 V"
+"lambda (Short, VG=3 V)",0.04578314931708127,1/V,"VA = 21.8 V, fit VDS >= 1.10 V"
+"lambda (Short, VG=4 V)",0.05981362971264293,1/V,"VA = 16.7 V, fit VDS >= 1.12 V"
+"lambda (Short, VG=5 V)",0.056519407065794634,1/V,"VA = 17.7 V, fit VDS >= 1.20 V"
+"lambda (Long, VG=2 V)",0.15838270713512398,1/V,"VA = 6.3 V, fit VDS >= 1.60 V"
+"lambda (Long, VG=3 V)",0.0986633022976936,1/V,"VA = 10.1 V, fit VDS >= 2.30 V"
+2phiF (self-consistent),0.815,V,tox 7.6 nm assumed
+gamma,0.3313322351172392,V^0.5,
+Vt0,1.0736688045845366,V,
+NA (from gamma),6.827953555879207e+16,cm^-3,
+gamma range over 2phiF 0.5-1.2 V,0.09530320625560557,V^0.5,0.284 ~ 0.380
